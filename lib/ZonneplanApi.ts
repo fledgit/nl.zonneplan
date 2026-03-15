@@ -280,6 +280,40 @@ export class ZonneplanApi {
     return <any>res.body;
   }
 
+  async getBatteryDaysData(battUuid: string) {
+    this.#log('UUID value', battUuid);
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const dateStr = d.toISOString().slice(0, 10);
+
+    const res = await httpsPromise({
+      hostname: zonneplanApiBase,
+      path: `/contracts/${battUuid}/home_battery_installation/charts/days?date=${dateStr}`,
+      method: 'GET',
+      headers: this.getHeaders(),
+      family: 4,
+    });
+
+    this.#log('Battery days data response: ', res.body);
+    return <any>res.body;
+  }
+
+  async getBatteryPrevYearData(battUuid: string) {
+    this.#log('UUID value', battUuid);
+    const year = new Date().getFullYear() - 1;
+
+    const res = await httpsPromise({
+      hostname: zonneplanApiBase,
+      path: `/contracts/${battUuid}/home_battery_installation/charts/months?date=${year}-01-01`,
+      method: 'GET',
+      headers: this.getHeaders(),
+      family: 4,
+    });
+
+    this.#log('Battery prev year data response: ', res.body);
+    return <any>res.body;
+  }
+
   async getToken(email: string, password: string) {
     this.#log('Making call to get new token.');
 

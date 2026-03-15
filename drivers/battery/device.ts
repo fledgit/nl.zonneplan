@@ -118,7 +118,7 @@ module.exports = class SolarplanDevice extends Homey.Device {
     return false;
   }
 
-  async setValues(meta: any, usageDetails: any, battDetails: any, battControlMode: any, battMMonthData: any) {
+  async setValues(meta: any, usageDetails: any, battDetails: any, battControlMode: any, battMMonthData: any, battDaysData: any, battPrevYearData: any) {
     const deviceState = this.getState();
 
     this.log('Meta Data: ', meta);
@@ -403,6 +403,39 @@ module.exports = class SolarplanDevice extends Homey.Device {
       }
     }
 
+    if (this.validResult(battDaysData?.data?.[0]?.measurements)) {
+      if (!this.hasCapability('meter_power.total_earned_yesterday')) await this.addCapability('meter_power.total_earned_yesterday');
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayStr = yesterday.toISOString().slice(0, 10);
+      const entry = battDaysData.data[0].measurements.find((m: any) => m.measured_at.slice(0, 10) === yesterdayStr);
+      if (entry) {
+        const earnings = entry.value / 10000000;
+        this.log(`yesterday earnings: ${earnings}`);
+        if (earnings !== null && !(typeof deviceState !== 'undefined' && typeof deviceState['meter_power.total_earned_yesterday'] !== 'undefined' && deviceState['meter_power.total_earned_yesterday'] === earnings)) {
+          this.setCapabilityValue('meter_power.total_earned_yesterday', earnings);
+        }
+      }
+    }
+
+    if (this.validResult(battMMonthData?.data?.[0]?.total)) {
+      if (!this.hasCapability('meter_power.total_earned_thisyear')) await this.addCapability('meter_power.total_earned_thisyear');
+      const earnings = battMMonthData.data[0].total / 10000000;
+      this.log(`this year earnings: ${earnings}`);
+      if (earnings !== null && !(typeof deviceState !== 'undefined' && typeof deviceState['meter_power.total_earned_thisyear'] !== 'undefined' && deviceState['meter_power.total_earned_thisyear'] === earnings)) {
+        this.setCapabilityValue('meter_power.total_earned_thisyear', earnings);
+      }
+    }
+
+    if (this.validResult(battPrevYearData?.data?.[0]?.total)) {
+      if (!this.hasCapability('meter_power.total_earned_prevyear')) await this.addCapability('meter_power.total_earned_prevyear');
+      const earnings = battPrevYearData.data[0].total / 10000000;
+      this.log(`prev year earnings: ${earnings}`);
+      if (earnings !== null && !(typeof deviceState !== 'undefined' && typeof deviceState['meter_power.total_earned_prevyear'] !== 'undefined' && deviceState['meter_power.total_earned_prevyear'] === earnings)) {
+        this.setCapabilityValue('meter_power.total_earned_prevyear', earnings);
+      }
+    }
+
     let exportDay = 0;
     let importDay = 0;
     if (this.validResult(battDetails['delivery_day'])) {
@@ -473,8 +506,10 @@ module.exports = class SolarplanDevice extends Homey.Device {
     const battDetails = await zonneplanApi.getBatteryUsageData2(mainUuid, unitID);
     const battControlMode = await zonneplanApi.getBatteryControlMode(unitID);
     const battMMonthData = await zonneplanApi.getBatteryMonthData(unitID);
+    const battDaysData = await zonneplanApi.getBatteryDaysData(unitID);
+    const battPrevYearData = await zonneplanApi.getBatteryPrevYearData(unitID);
     if (meta) {
-      await this.setValues(meta, usageDetails, battDetails.data.contracts[0].meta, battControlMode, battMMonthData);
+      await this.setValues(meta, usageDetails, battDetails.data.contracts[0].meta, battControlMode, battMMonthData, battDaysData, battPrevYearData);
     }
   }
 };

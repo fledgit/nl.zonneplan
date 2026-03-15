@@ -28,7 +28,10 @@
     "meter_power.daily_earned",
     "meter_power.total_earned",
     "meter_power.total_earned_thismonth",
-    "meter_power.total_earned_prevmonth",          
+    "meter_power.total_earned_prevmonth",
+    "meter_power.total_earned_yesterday",
+    "meter_power.total_earned_thisyear",
+    "meter_power.total_earned_prevyear",
     "inverterstate",
     "batterystate"       
   ],
@@ -155,8 +158,38 @@
       },
       "units": {
         "en": "€"
-      }      
-    }    
+      }
+    },
+    "meter_power.total_earned_yesterday": {
+      "decimals": 2,
+      "title": {
+        "en": "Earned yesterday",
+        "nl": "Gisteren verdiend"
+      },
+      "units": {
+        "en": "€"
+      }
+    },
+    "meter_power.total_earned_thisyear": {
+      "decimals": 2,
+      "title": {
+        "en": "Earned this year",
+        "nl": "Totaal verdiend dit jaar"
+      },
+      "units": {
+        "en": "€"
+      }
+    },
+    "meter_power.total_earned_prevyear": {
+      "decimals": 2,
+      "title": {
+        "en": "Earned last year",
+        "nl": "Totaal verdiend vorig jaar"
+      },
+      "units": {
+        "en": "€"
+      }
+    }
   },
   "platforms": [
     "local"
